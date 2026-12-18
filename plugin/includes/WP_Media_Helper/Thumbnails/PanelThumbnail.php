@@ -24,6 +24,7 @@ final class PanelThumbnail {
 
 	public const ACTION = 'wp_media_helper_thumbnail';
 	public const NONCE  = 'wp_media_helper_media_panel';
+	public const DOWNLOAD_ACTION = 'wp_media_helper_download';
 
 	/**
 	 * An image no larger than this is sent as it is when it cannot be made smaller.
@@ -32,6 +33,7 @@ final class PanelThumbnail {
 
 	public static function register(): void {
 		add_action( 'wp_ajax_' . self::ACTION, [ self::class, 'handle' ] );
+		add_action( 'wp_ajax_' . self::DOWNLOAD_ACTION, [ self::class, 'download' ] );
 	}
 
 	/**
@@ -132,6 +134,48 @@ final class PanelThumbnail {
 		header( 'X-Content-Type-Options: nosniff' );
 		header( "Content-Security-Policy: default-src 'none'; sandbox" );
 		readfile( $send['path'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		exit;
+	}
+
+	/**
+	 * The address that downloads a listed file as it is on the disk.
+	 */
+	public static function downloadUrl( string $canonicalPath, string $nonce ): string {
+		return add_query_arg(
+			[ 'action' => self::DOWNLOAD_ACTION, 'nonce' => $nonce, 'path' => $canonicalPath ],
+			admin_url( 'admin-ajax.php' )
+		);
+	}
+
+	/**
+	 * Sends a file of an active source as it is (its original format, never a preview), as a download: the type is never given to the browser,
+	 * so that nothing in the file can run in the origin of the site.
+	 */
+	public static function download(): void {
+		if ( ! current_user_can( 'upload_files' ) ) {
+			self::fail( 403 );
+		}
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['nonce'] ?? '' ) ), self::NONCE ) ) {
+			self::fail( 403 );
+		}
+
+		$path     = wp_unslash( $_GET['path'] ?? '' );
+		$confined = is_string( $path ) ? PathConfinement::resolveFileInSources( ActiveSources::all(), '', $path ) : null;
+		if ( null === $confined || ! is_file( $confined['path'] ) || TrashedFiles::isTrashed( $confined['path'] ) ) {
+			self::fail( 404 );
+		}
+
+		$file     = $confined['path'];
+		$name     = basename( $file );
+		$fallback = (string) preg_replace( '/[^A-Za-z0-9._-]+/', '_', $name );
+
+		nocache_headers();
+		header( 'Content-Type: application/octet-stream' );
+		header( 'Content-Disposition: attachment; filename="' . $fallback . '"; filename*=UTF-8\'\'' . rawurlencode( $name ) );
+		header( 'Content-Length: ' . (string) filesize( $file ) );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( "Content-Security-Policy: default-src 'none'; sandbox" );
+		readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		exit;
 	}
 

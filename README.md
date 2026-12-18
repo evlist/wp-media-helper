@@ -265,7 +265,8 @@ the one used by Thumbnails Folder: its existing files are reused, with its URLs.
   this post; red with a lock, attached to another post; crossed out, not attached. Small badges
   show files in the Media Library and files in the trash. A click opens the **detail sheet** of the file
   (large preview, type, dimensions, size, date and where it comes from, source, state and actions,
-  with previous and next buttons and the arrow keys). A right click, the ⋮ button shown on hover and
+  with previous and next buttons and the arrow keys). *Download the original* in the sheet sends the file as it is on the disk, in its original format
+  (for users who may upload; a file of an active source only; not for a file in the trash). A right click, the ⋮ button shown on hover and
   focus (always shown on a touch screen) or the menu key of the keyboard opens the menu of the file
   (*Details*, its actions, *Select*), which the arrow keys and Escape drive.
 - **Featured image.** *Set as featured image* (in the menu and the sheet, for images, when the post

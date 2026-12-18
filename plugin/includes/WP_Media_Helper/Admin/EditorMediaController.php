@@ -594,6 +594,9 @@ class EditorMediaController {
 				if ( 'restore' === $action && 'image' === MediaPanelState::resolveMediaType( basename( $confined['path'] ) ) && current_user_can( 'upload_files' ) ) {
 					$result = array_merge( $result, PanelThumbnail::urlsFor( $confined['path'], wp_create_nonce( PanelThumbnail::NONCE ), Thumbnails::serviceForWordPress() ) );
 				}
+				if ( 'restore' === $action && current_user_can( 'upload_files' ) ) {
+					$result['download_url'] = PanelThumbnail::downloadUrl( $confined['path'], wp_create_nonce( PanelThumbnail::NONCE ) );
+				}
 				$results[] = $result;
 				continue;
 			}
@@ -1193,6 +1196,11 @@ class EditorMediaController {
 		$nonce   = wp_create_nonce( PanelThumbnail::NONCE );
 		$service = Thumbnails::serviceForWordPress();
 		foreach ( $files as $index => $file ) {
+			if ( ! empty( $file['path'] ) && empty( $file['is_trashed'] ) ) {
+				// The original, whatever the type: the sheet of a file offers to download it.
+				$files[ $index ]['download_url'] = PanelThumbnail::downloadUrl( (string) $file['path'], $nonce );
+				$file                            = $files[ $index ];
+			}
 			if ( 'image' === ( $file['media_type'] ?? '' ) && ! empty( $file['path'] ) && empty( $file['is_trashed'] ) ) {
 				$files[ $index ] = array_merge(
 					$file,

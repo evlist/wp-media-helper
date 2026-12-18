@@ -250,6 +250,7 @@
 			is_trashed: !! ( item && item.is_trashed ),
 			thumbnail_url: item && item.thumbnail_url ? item.thumbnail_url : '',
 			thumbnail_large_url: item && item.thumbnail_large_url ? item.thumbnail_large_url : '',
+			download_url: item && item.download_url ? item.download_url : '',
 			width: item && item.width ? item.width : 0,
 			height: item && item.height ? item.height : 0,
 			attachment_ids: item && Array.isArray( item.attachment_ids ) ? item.attachment_ids : [],
@@ -1612,6 +1613,8 @@
 						// the tile keeps its shape (the dimensions stay) and shows its icon.
 						nextItem.thumbnail_url = result.thumbnail_url || '';
 						nextItem.thumbnail_large_url = result.thumbnail_large_url || '';
+						// A trashed file cannot be downloaded from the panel; a restored one gets a new address.
+						nextItem.download_url = result.is_trashed ? '' : ( result.download_url || '' );
 					}
 					next.push( nextItem );
 				} );
@@ -2580,6 +2583,9 @@
 								text: entry.label
 							} );
 						} ),
+						item.download_url
+							? wp.element.createElement( Button, { key: 'download', isSecondary: true, href: item.download_url, download: item.name, text: __( 'Download the original', 'wp-media-helper' ) } )
+							: null,
 						wp.element.createElement( 'span', { style: { marginLeft: 'auto', display: 'flex', gap: '4px' } },
 							wp.element.createElement( Button, { isSecondary: true, disabled: index <= 0, onClick: function () { go( -1 ); }, 'aria-label': __( 'Previous file', 'wp-media-helper' ), text: '‹' } ),
 							wp.element.createElement( Button, { isSecondary: true, disabled: index >= visibleItems.length - 1, onClick: function () { go( 1 ); }, 'aria-label': __( 'Next file', 'wp-media-helper' ), text: '›' } )
