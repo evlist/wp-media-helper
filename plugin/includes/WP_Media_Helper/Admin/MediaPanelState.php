@@ -142,6 +142,22 @@ class MediaPanelState {
 	}
 
 	/**
+	 * The files of several sources in one order: by date and time (the date the plugin shows), then by name, as inside one source. The sort is
+	 * stable, so files without a date keep the order they came in.
+	 *
+	 * @param array<int, array<string, mixed>> $files
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function sortByDate( array $files ): array {
+		usort(
+			$files,
+			static fn ( array $a, array $b ): int => [ (string) ( $a['effective_date'] ?? '' ), (string) ( $a['name'] ?? '' ) ] <=> [ (string) ( $b['effective_date'] ?? '' ), (string) ( $b['name'] ?? '' ) ]
+		);
+
+		return $files;
+	}
+
+	/**
 	 * Items are matched to attachments by exact file identity, never by file
 	 * name: two files with the same name in different directories are different
 	 * media. The paths given here are the paths of the listed items.

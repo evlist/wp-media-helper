@@ -354,7 +354,8 @@ Only administrators (`manage_options`) can reset, with a nonce and the confirmat
 
 ## Pagination
 
-The editor panel never loads every matching file at once. Results are sorted,
+The editor panel never loads every matching file at once. Results are sorted
+(by date and time, then by name, **across all the sources** listed together),
 filtered, then split into pages of **Maximum entries per page** items, with
 *Previous* / *Next* controls and a "Page X of Y" indicator. Changing the date
 or a filter returns to the first page, and a page number beyond the last page

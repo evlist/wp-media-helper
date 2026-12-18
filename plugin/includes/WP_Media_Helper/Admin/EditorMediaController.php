@@ -1107,6 +1107,11 @@ class EditorMediaController {
 			}
 		}
 
+		// Each source answers in its own order: with several, the whole list is put in date order (the order of one source).
+		if ( count( $results ) > 1 ) {
+			$merged['files'] = MediaPanelState::sortByDate( $merged['files'] );
+		}
+
 		$importedPaths = [];
 		foreach ( $merged['files'] as $file ) {
 			$path = is_array( $file ) ? (string) ( $file['path'] ?? $file['name'] ?? '' ) : (string) $file;

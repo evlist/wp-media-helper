@@ -208,6 +208,19 @@ class MediaPanelStateTest extends TestCase {
 		$this->assertSame( '20260810-not-an-image.txt', $merged[3]['name'] );
 	}
 
+	public function test_the_files_of_several_sources_are_in_one_order_by_date_then_name(): void {
+		$files = [
+			[ 'id' => 'a1', 'name' => 'a1.jpg', 'effective_date' => '2026-10-08 09:00:00' ],
+			[ 'id' => 'a2', 'name' => 'a2.jpg', 'effective_date' => '2026-10-08 15:00:00' ],
+			[ 'id' => 'b1', 'name' => 'b1.jpg', 'effective_date' => '2026-10-08 11:00:00' ],
+			[ 'id' => 'b2', 'name' => 'b0.jpg', 'effective_date' => '2026-10-08 15:00:00' ],
+			[ 'id' => 'n1', 'name' => 'n1.jpg' ],
+			[ 'id' => 'n2', 'name' => 'n1.jpg' ],
+		];
+
+		$this->assertSame( [ 'n1', 'n2', 'a1', 'b1', 'a2', 'b2' ], array_column( MediaPanelState::sortByDate( $files ), 'id' ) );
+	}
+
 	public function test_set_import_state_marks_matching_files_as_imported(): void {
 		$items = MediaPanelState::setImportState( [
 			[ 'id' => 'a', 'path' => '/tmp/20260810-morning.png', 'name' => '20260810-morning.png', 'type' => 'png', 'is_imported' => false ],
