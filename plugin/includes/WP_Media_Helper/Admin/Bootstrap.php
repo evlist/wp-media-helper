@@ -32,6 +32,7 @@ class Bootstrap {
 		SourceCommand::register();
 		IndexCommand::register();
 		AttachmentsCommand::register();
+		\WP_Media_Helper\MediaSource\FileRegistrationFilter::register();
 		GeoCommand::register();
 		PlacesCommand::register();
 		ThumbnailsCommand::register();
